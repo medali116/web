@@ -11,30 +11,34 @@ class Appointment(models.Model):
         CONFIRMED = 'CONFIRMED', 'Confirmé'
         CANCELLED = 'CANCELLED', 'Annulé'
 
-    appointment_date = models.DateTimeField()
-    reason = models.TextField()
+    appointment_date = models.DateTimeField('Date du rendez-vous')
+    reason = models.TextField('Motif')
     prescription = models.FileField(
+        'Ordonnance',
         upload_to='prescriptions/',
         blank=True,
         validators=[FileExtensionValidator(allowed_extensions=['pdf'])],
     )
     status = models.CharField(
+        'Statut',
         max_length=10,
         choices=Status.choices,
         default=Status.PENDING,
     )
-    duration_minutes = models.PositiveIntegerField(default=30)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    duration_minutes = models.PositiveIntegerField('Durée (minutes)', default=30)
+    created_at = models.DateTimeField('Créé le', auto_now_add=True)
+    updated_at = models.DateTimeField('Modifié le', auto_now=True)
 
     # Deux relations one-to-many indépendantes
     doctor = models.ForeignKey(
         'AccountApp.Doctor',
+        verbose_name='Médecin',
         on_delete=models.CASCADE,
         related_name='appointments',
     )
     patient = models.ForeignKey(
         'AccountApp.Patient',
+        verbose_name='Patient',
         on_delete=models.CASCADE,
         related_name='appointments',
     )
@@ -71,5 +75,7 @@ class Appointment(models.Model):
             })
 
     def __str__(self):
-        return (f"RDV {self.patient} avec {self.doctor} "
-                f"le {self.appointment_date:%d/%m/%Y %H:%M}")
+        # Libellé lisible (au lieu de « Appointment object (1) »),
+        # date affichée dans le fuseau local (TIME_ZONE)
+        date = timezone.localtime(self.appointment_date)
+        return f"RDV {self.patient} avec {self.doctor} le {date:%d/%m/%Y %H:%M}"

@@ -36,7 +36,7 @@ class User(AbstractUser):
 # --- Specialty --------------------------------------------------------------
 
 class Specialty(models.Model):
-    name = models.CharField(max_length=100)
+    name = models.CharField('Nom', max_length=100)
 
     class Meta:
         verbose_name = "Spécialité"
@@ -51,12 +51,14 @@ class Specialty(models.Model):
 class Doctor(User):
     # id hérité (lien user_ptr) conservé comme clé primaire
     license_number = models.CharField(
+        "Numéro d'inscription",
         max_length=6,
         unique=True,
         validators=[MinLengthValidator(6)],
     )
-    phone = models.CharField(max_length=8, validators=[phone_validator])
-    specialties = models.ManyToManyField(Specialty, related_name='doctors')
+    phone = models.CharField('Téléphone', max_length=8, validators=[phone_validator])
+    specialties = models.ManyToManyField(Specialty, related_name='doctors',
+                                         verbose_name='Spécialités')
 
     class Meta:
         verbose_name = "Médecin"
@@ -71,12 +73,13 @@ class Doctor(User):
 class Patient(User):
     # id hérité (lien user_ptr) conservé : patient.pk == request.user.pk
     national_id = models.CharField(
+        'CIN',
         max_length=8,
         unique=True,
         validators=[national_id_validator],
     )
-    phone = models.CharField(max_length=8, validators=[phone_validator])
-    birth_date = models.DateField(validators=[validate_past_date])
+    phone = models.CharField('Téléphone', max_length=8, validators=[phone_validator])
+    birth_date = models.DateField('Date de naissance', validators=[validate_past_date])
 
     class Meta:
         verbose_name = "Patient"
