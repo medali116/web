@@ -75,7 +75,7 @@ WSGI_APPLICATION = 'GestionCabinetMedical.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 # Le nom de la base de données porte le nom de la classe
-NOM_CLASSE = 'ClasseXX'  # <-- remplacer par le nom de votre classe (ex. 3A12)
+NOM_CLASSE = '3A13'  # nom de la classe = nom de la base de données
 
 DATABASES = {
     'default': {
